@@ -1,0 +1,1 @@
+import{NextResponse}from"next/server";export async function GET(r:Request){const o=new URL(r.url).origin;return NextResponse.json({resource:o+"/mcp",authorization_servers:[o],scopes_supported:["design:read","design:write","projects:read","projects:write"],bearer_methods_supported:["header"]},{headers:{"Cache-Control":"public, max-age=300"}})}
