@@ -11,13 +11,11 @@ export async function GET(request: Request) {
   const next = safeNext(url.searchParams.get("next"));
   const destination = new URL(next, url.origin);
 
-  if (url.searchParams.has("error")) {
-    destination.searchParams.set("auth_error", url.searchParams.get("error_description") || url.searchParams.get("error") || "Google sign-in was cancelled.");
-    return NextResponse.redirect(destination);
-  }
-  if (!code) {
-    destination.searchParams.set("auth_error", "The sign-in callback did not include an authorization code.");
-    return NextResponse.redirect(destination);
+  if (url.searchParams.has("error") || !code) {
+    const failure = new URL("/login", url.origin);
+    failure.searchParams.set("next", next);
+    failure.searchParams.set("auth_error", url.searchParams.get("error_description") || url.searchParams.get("error") || "The sign-in callback did not include an authorization code.");
+    return NextResponse.redirect(failure);
   }
 
   const supabase = await getUserClient();
