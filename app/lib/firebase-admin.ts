@@ -20,7 +20,11 @@ export async function getUserClient() {
   return createServerClient(url, key, {
     cookies: {
       getAll: () => store.getAll(),
-      setAll: (values) => { try { values.forEach(({ name, value, options }) => store.set(name, value, options)); } catch {} }
+      setAll: (values: { name: string; value: string; options?: Parameters<typeof store.set>[2] }[]) => {
+        try {
+          values.forEach(({ name, value, options }) => store.set(name, value, options));
+        } catch {}
+      }
     }
   });
 }
