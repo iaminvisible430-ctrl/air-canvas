@@ -1,3 +1,32 @@
-import{cert,getApps,initializeApp}from"firebase-admin/app";import{getAuth}from"firebase-admin/auth";import{getFirestore}from"firebase-admin/firestore";
-export function getAdmin(){const projectId=process.env[["FIREBASE","_PROJECT_ID"].join("")],clientEmail=process.env[["FIREBASE","_CLIENT_EMAIL"].join("")],privateKey=process.env[["FIREBASE","_PRIVATE_KEY"].join("")]?.replace(/\\n/g,"\n");if(!projectId||!clientEmail||!privateKey)throw new Error("Firebase Admin credentials are missing.");const app=getApps()[0]??initializeApp({credential:cert({projectId,clientEmail,privateKey}),projectId});return{app,auth:getAuth(app),db:getFirestore(app)}}
-export async function requireUser(request:Request){const cookie=request.headers.get("cookie")?.split(";").map(x=>x.trim()).find(x=>x.startsWith("aircanvas_session="))?.slice("aircanvas_session=".length);if(!cookie)throw new Error("UNAUTHENTICATED");const{auth}=getAdmin(),u=await auth.verifySessionCookie(decodeURIComponent(cookie),true);return{uid:u.uid,email:u.email||null}}
+import { createServerClient } from "@supabase/ssr";
+import { createClient } from "@supabase/supabase-js";
+import { cookies } from "next/headers";
+
+function getConfig() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (!url || !key) throw new Error("Supabase public configuration is missing.");
+  return { url, key };
+}
+export function getAdmin() {
+  const { url } = getConfig();
+  const secret = process.env.SUPABASE_SECRET_KEY;
+  if (!secret) throw new Error("SUPABASE_SECRET_KEY is missing.");
+  return createClient(url, secret, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
+}
+export async function getUserClient() {
+  const { url, key } = getConfig();
+  const store = await cookies();
+  return createServerClient(url, key, {
+    cookies: {
+      getAll: () => store.getAll(),
+      setAll: (values) => { try { values.forEach(({ name, value, options }) => store.set(name, value, options)); } catch {} }
+    }
+  });
+}
+export async function requireUser(_request?: Request) {
+  const supabase = await getUserClient();
+  const { data, error } = await supabase.auth.getUser();
+  if (error || !data.user) throw new Error("UNAUTHENTICATED");
+  return { uid: data.user.id, email: data.user.email || null };
+}
