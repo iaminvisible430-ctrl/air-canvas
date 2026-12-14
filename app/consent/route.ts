@@ -1,1 +1,0 @@
-// Consent POST handler is implemented at /api/oauth/consent.
