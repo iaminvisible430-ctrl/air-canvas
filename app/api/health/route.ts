@@ -1,5 +1,1 @@
-import { NextResponse } from 'next/server';
-export const runtime = 'nodejs';
-export async function GET() {
-  return NextResponse.json({ name: 'AirCanvas', status: 'ui-preview', mcp: 'disabled-until-oauth-pkce-and-storage-are-configured' }, { headers: { 'Cache-Control': 'no-store' } });
-}
+import{NextResponse}from"next/server";export const runtime="nodejs";export async function GET(){const admin=Boolean(process.env.FIREBASE_PROJECT_ID&&process.env.FIREBASE_CLIENT_EMAIL&&process.env.FIREBASE_PRIVATE_KEY),client=Boolean(process.env.NEXT_PUBLIC_FIREBASE_API_KEY&&process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN&&process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID&&process.env.NEXT_PUBLIC_FIREBASE_APP_ID),oauth=Boolean(process.env.MCP_JWT_SECRET&&process.env.MCP_JWT_SECRET.length>=32);return NextResponse.json({name:"AirCanvas",status:"online",firebase:{adminConfigured:admin,clientConfigured:client},mcp:{transport:"streamable-http",endpoint:"/mcp",authorizationConfigured:admin&&oauth,enabled:admin&&oauth},releaseMode:admin&&client&&oauth?"configured":"setup-required"},{headers:{"Cache-Control":"no-store"}})}
