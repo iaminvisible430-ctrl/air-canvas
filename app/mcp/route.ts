@@ -1,0 +1,1 @@
+import{handleMcp}from"../lib/mcp-handler";export const runtime="nodejs";export const dynamic="force-dynamic";export async function POST(r:Request){return handleMcp(r)}export async function GET(r:Request){return handleMcp(r)}export async function OPTIONS(r:Request){return handleMcp(r)}

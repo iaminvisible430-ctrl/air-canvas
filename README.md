@@ -5,7 +5,7 @@ AI-native creative workspace: a premium visual editor paired with a remote MCP s
 ## Product architecture
 - Next.js App Router application
 - Shared design document model for editor and MCP operations
-- Remote MCP over Streamable HTTP at `/api/mcp` (planned canonical `/mcp` rewrite)
+- Remote MCP over Streamable HTTP at `/mcp`
 - OAuth 2.1 authorization with PKCE S256 (required before production enablement)
 - Firebase-backed identity, project ownership and durable authorization state
 - GitHub `main` is the source of truth; Vercel Git integration deploys pushes automatically
@@ -16,7 +16,7 @@ npm install
 npm run dev
 ```
 
-Copy `.env.example` to `.env.local` and configure Firebase and OAuth signing secrets before enabling authentication or MCP writes.
+Copy `.env.example` to `.env.local` and configure the Firebase project and OAuth signing secrets before enabling authentication or MCP writes.
 
 ## Security release gates
 - Never ship a tokenless MCP endpoint.
