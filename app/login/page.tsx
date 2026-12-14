@@ -1,5 +1,5 @@
 'use client';
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { getSupabaseBrowserClient } from "../lib/firebase-client";
 
 function getNextPath() {
@@ -14,6 +14,8 @@ export default function Login() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => { const message = new URLSearchParams(window.location.search).get("auth_error"); if (message) setError(message); }, []);
 
   const continueWithGoogle = async () => {
     setBusy(true); setError(""); setNotice("");
@@ -31,8 +33,8 @@ export default function Login() {
     }
   };
 
-  const sendCode = async (e: React.FormEvent) => {
-    e.preventDefault(); setBusy(true); setError(""); setNotice("");
+  const requestCode = async () => {
+    setBusy(true); setError(""); setNotice("");
     try {
       const { error } = await getSupabaseBrowserClient().auth.signInWithOtp({
         email: email.trim(),
@@ -45,6 +47,8 @@ export default function Login() {
       setError(e instanceof Error ? e.message : "Could not send the verification code.");
     } finally { setBusy(false); }
   };
+
+  const sendCode = async (e: React.FormEvent) => { e.preventDefault(); await requestCode(); };
 
   const verifyCode = async (e: React.FormEvent) => {
     e.preventDefault(); setBusy(true); setError(""); setNotice("");
@@ -87,7 +91,7 @@ export default function Login() {
         {notice && <div role="status" style={{fontSize:13,margin:"12px 0"}}>{notice}</div>}
         <button className="primary-button" disabled={busy || !code.trim()}>{busy ? "Verifying…" : "Verify and continue"}</button>
         <button type="button" className="auth-switch" disabled={busy} onClick={()=>{setStep("email");setCode("");setError("");setNotice("");}}>Use a different email</button>
-        <button type="button" className="auth-switch" disabled={busy} onClick={e=>{e.preventDefault();void sendCode(new Event("submit") as unknown as React.FormEvent);}}>Resend code</button>
+        <button type="button" className="auth-switch" disabled={busy} onClick={()=>void requestCode()}>Resend code</button>
       </form>}
     </section>
   </main>;
