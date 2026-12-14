@@ -21,8 +21,10 @@ export async function GET(request: Request) {
   const supabase = await getUserClient();
   const { error } = await supabase.auth.exchangeCodeForSession(code);
   if (error) {
-    destination.searchParams.set("auth_error", error.message);
-    return NextResponse.redirect(destination);
+    const failure = new URL("/login", url.origin);
+    failure.searchParams.set("next", next);
+    failure.searchParams.set("auth_error", error.message);
+    return NextResponse.redirect(failure);
   }
   return NextResponse.redirect(destination);
 }
